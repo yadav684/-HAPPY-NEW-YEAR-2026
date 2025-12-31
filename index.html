@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy New Year 2026</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  width:100vw;
+  height:100vh;
+  overflow:hidden;
+  background:url("https://images.unsplash.com/photo-1501004318641-b39e6451bec6") no-repeat center center/cover;
+  font-family: Arial, sans-serif;
+}
+
+.overlay{
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,0.35);
+}
+
+h1{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  text-align:center;
+  z-index:10;
+  color:rgba(255,255,255,0.9);
+  text-shadow:
+    0 0 30px rgba(255,255,255,1),
+    0 0 60px rgba(255,215,0,1),
+    0 0 90px rgba(255,0,0,0.9);
+}
+
+h1 span{
+  display:block;
+  font-size:12vw;
+  font-weight:900;
+}
+
+h1 strong{
+  display:block;
+  font-size:16vw;
+  font-weight:900;
+}
+
+canvas{
+  position:absolute;
+  inset:0;
+}
+
+.flower{
+  position:absolute;
+  top:-70px;
+  font-size:50px;
+  animation:fall linear infinite;
+  z-index:6;
+}
+
+@keyframes fall{
+  to{ transform:translateY(130vh); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay"></div>
+
+<h1>
+  <span>HAPPY NEW YEAR</span>
+  <strong>2026</strong>
+</h1>
+
+<canvas id="fireworks"></canvas>
+
+<!-- 🎶 Music -->
+<audio autoplay loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_9a7b67b98c.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+/* 🌸 BIG FLOWERS */
+function createFlower(){
+  const f=document.createElement("div");
+  f.className="flower";
+  f.innerHTML=Math.random()>0.5?"🌸":"🌺";
+  f.style.left=Math.random()*innerWidth+"px";
+  f.style.animationDuration=(Math.random()*3+3)+"s";
+  document.body.appendChild(f);
+  setTimeout(()=>f.remove(),8000);
+}
+setInterval(createFlower,160);
+
+/* 🎆 BIG FIREWORKS */
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+function rand(min,max){ return Math.random()*(max-min)+min; }
+
+class Particle{
+  constructor(x,y){
+    this.x=x;
+    this.y=y;
+    this.r=rand(2,5);
+    this.c=`hsl(${rand(0,360)},100%,60%)`;
+    this.vx=rand(-6,6);
+    this.vy=rand(-6,6);
+    this.life=110;
+  }
+  draw(){
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+    ctx.fillStyle=this.c;
+    ctx.fill();
+  }
+  update(){
+    this.x+=this.vx;
+    this.y+=this.vy;
+    this.life--;
+  }
+}
+
+let particles=[];
+
+function firework(){
+  const x=rand(200,canvas.width-200);
+  const y=rand(100,canvas.height/2);
+  for(let i=0;i<160;i++){
+    particles.push(new Particle(x,y));
+  }
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach((p,i)=>{
+    p.update(); p.draw();
+    if(p.life<=0) particles.splice(i,1);
+  });
+  requestAnimationFrame(animate);
+}
+
+setInterval(firework,600);
+animate();
+
+onresize=()=>{
+  canvas.width=innerWidth;
+  canvas.height=innerHeight;
+};
+</script>
+
+</body>
+  </html>
